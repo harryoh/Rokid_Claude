@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { normalizeLang, tr } from '../src/i18n';
 
 describe('normalizeLang', () => {
-  it('en→en,其余→zh(向后兼容)', () => {
+  it('en/zh/ko kept; anything else is ko (fork default)', () => {
     expect(normalizeLang('en')).toBe('en');
     expect(normalizeLang('zh')).toBe('zh');
-    expect(normalizeLang(undefined)).toBe('zh');
-    expect(normalizeLang('fr')).toBe('zh');
+    expect(normalizeLang(undefined)).toBe('ko');
+    expect(normalizeLang('fr')).toBe('ko');
   });
 });
 

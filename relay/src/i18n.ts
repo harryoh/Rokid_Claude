@@ -1,8 +1,8 @@
 export type Lang = 'zh' | 'en' | 'ko';
 
-/** 任意输入归一成 Lang;非 'en' 一律 'zh'(向后兼容旧配置/旧客户端)。 */
+/** Any input to a Lang; anything but en/zh is Korean (this fork's default). */
 export function normalizeLang(s: unknown): Lang {
-  return s === 'en' ? 'en' : s === 'ko' ? 'ko' : 'zh';
+  return s === 'en' ? 'en' : s === 'zh' ? 'zh' : 'ko';
 }
 
 export interface Tr {

@@ -21,6 +21,8 @@ export interface ServerOptions {
   stateDir: string;
   modelPath: string;
   token?: string;
+  /** Fixed language for every connection; client hello/setLang are ignored (ROKID_FORCE_LANG). */
+  forceLang?: Lang;
   permissionToken?: string;
   dictionaryDir?: string;
   runner?: RunnerFn;
@@ -46,7 +48,7 @@ export function createRelayServer(opts: ServerOptions) {
   const clients = new Set<(msg: unknown) => void>();
   const broadcast = (msg: unknown) => { for (const send of clients) send(msg); };
 
-  let lang: Lang = 'zh';                      // 本连接语言(hello 时由客户端 config 传入)
+  let lang: Lang = opts.forceLang ?? 'ko';                      // 本连接语言(hello 时由客户端 config 传入)
   let currentModel: string | null = null;   // 最近一次 system 事件的真实模型(全 id)
   let selectedModel: ModelAlias | null = null;  // 用户语音选定的别名(opus/sonnet/haiku),开跑前即显示
   let sessionCostUsd = 0;
@@ -193,7 +195,7 @@ export function createRelayServer(opts: ServerOptions) {
       try { msg = JSON.parse(data.toString()); } catch { return; }
 
       if (msg.type === 'hello') {
-        lang = normalizeLang(msg.lang);
+        lang = opts.forceLang ?? normalizeLang(msg.lang);
         const cur = store.getCurrent();
         ws.send(JSON.stringify({ type: 'sync', sessionId: cur.sessionId, currentRun: cur.currentRun }));
         ws.send(JSON.stringify(usageSnapshot()));
@@ -232,7 +234,7 @@ export function createRelayServer(opts: ServerOptions) {
         return;
       }
       if (msg.type === 'setLang' && typeof msg.lang === 'string') {
-        lang = normalizeLang(msg.lang);
+        lang = opts.forceLang ?? normalizeLang(msg.lang);
         return;
       }
       if (msg.type === 'permissionDecision' && msg.id && typeof msg.choice === 'string') {
