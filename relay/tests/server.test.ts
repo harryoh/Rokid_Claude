@@ -25,7 +25,7 @@ beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'srv-')); });
 afterEach(() => { close?.(); close = null; rmSync(dir, { recursive: true, force: true }); });
 
 async function start(events: AgentEvent[], transcriber?: (w: string, m: string) => Promise<string>): Promise<number> {
-  const { http } = createRelayServer({
+  const { http } = createRelayServer({ forceLang: 'zh',
     sandboxDir: '/tmp/x', webDir: '/tmp/x', stateDir: dir, modelPath: '/tmp/m.bin',
     runner: fakeRunner(events), transcriber,
   });
@@ -106,7 +106,7 @@ describe('createRelayServer 重连协议', () => {
 
 describe('token 鉴权', () => {
   async function startWithToken(token: string): Promise<number> {
-    const { http } = createRelayServer({
+    const { http } = createRelayServer({ forceLang: 'zh',
       sandboxDir: '/tmp/x', webDir: '/tmp/x', stateDir: dir, modelPath: '/tmp/m.bin',
       runner: fakeRunner([]), token,
     });
@@ -137,7 +137,7 @@ describe('token 鉴权', () => {
   });
 
   it('/permission 缺少桥接密钥时拒绝', async () => {
-    const srv = createRelayServer({
+    const srv = createRelayServer({ forceLang: 'zh',
       sandboxDir: '/tmp/x', webDir: '/tmp/x', stateDir: dir, modelPath: '/tmp/m.bin',
       runner: fakeRunner([]), permissionToken: 'bridge-secret',
     });
@@ -154,7 +154,7 @@ describe('token 鉴权', () => {
   });
 
   it('/permission 带桥接密钥时使用工具+命令记忆键', async () => {
-    const srv = createRelayServer({
+    const srv = createRelayServer({ forceLang: 'zh',
       sandboxDir: '/tmp/x', webDir: '/tmp/x', stateDir: dir, modelPath: '/tmp/m.bin',
       runner: fakeRunner([]), permissionToken: 'bridge-secret',
     });
@@ -172,7 +172,7 @@ describe('token 鉴权', () => {
   });
 
   it('写文件类"这类都允许"后整批文件免确认(混合策略)', async () => {
-    const srv = createRelayServer({
+    const srv = createRelayServer({ forceLang: 'zh',
       sandboxDir: '/tmp/x', webDir: '/tmp/x', stateDir: dir, modelPath: '/tmp/m.bin',
       runner: fakeRunner([]), permissionToken: 'bridge-secret',
     });
@@ -195,7 +195,7 @@ describe('token 鉴权', () => {
 
 describe('权限桥', () => {
   it('发 permissionRequest;收到 permissionDecision→兑现 choice', async () => {
-    const srv = createRelayServer({
+    const srv = createRelayServer({ forceLang: 'zh',
       sandboxDir: '/tmp/x', webDir: '/tmp/x', stateDir: dir, modelPath: '/tmp/m.bin',
       runner: fakeRunner([]),
     });
@@ -217,7 +217,7 @@ describe('权限桥', () => {
   });
 
   it('无人裁决→超时返回 拒绝', async () => {
-    const srv = createRelayServer({
+    const srv = createRelayServer({ forceLang: 'zh',
       sandboxDir: '/tmp/x', webDir: '/tmp/x', stateDir: dir, modelPath: '/tmp/m.bin',
       runner: fakeRunner([]),
     });
@@ -231,7 +231,7 @@ describe('权限桥', () => {
 describe('命令词典展开', () => {
   it('命中口令→startRun 收到展开值', async () => {
     let seenPrompt = '';
-    const srv = createRelayServer({
+    const srv = createRelayServer({ forceLang: 'zh',
       sandboxDir: '/tmp/x', webDir: '/tmp/x', stateDir: dir, modelPath: '/tmp/m.bin',
       dictionaryDir: dir,
       runner: (o) => { seenPrompt = o.prompt; return { events: (async function* () {})(), stop() {} }; },
@@ -321,7 +321,7 @@ describe('用量累加与广播', () => {
 describe('语音切模型拦截', () => {
   it('选择框选定后,下次开跑带上 --model;裸型号名不被劫持(照常开跑)', async () => {
     let runModel: string | undefined = 'NONE';
-    const srv = createRelayServer({
+    const srv = createRelayServer({ forceLang: 'zh',
       sandboxDir: '/tmp/x', webDir: '/tmp/x', stateDir: dir, modelPath: '/tmp/m.bin',
       runner: (o: any) => { runModel = o.model; return { events: (async function* () {})(), stop() {} }; },
     });
@@ -354,7 +354,7 @@ describe('语音切模型拦截', () => {
   });
 
   it('说「切换模型」→ 广播 modelRequest(含 options 与当前项)', async () => {
-    const srv = createRelayServer({
+    const srv = createRelayServer({ forceLang: 'zh',
       sandboxDir: '/tmp/x', webDir: '/tmp/x', stateDir: dir, modelPath: '/tmp/m.bin',
       runner: () => ({ events: (async function* () {})(), stop() {} }),
     });
