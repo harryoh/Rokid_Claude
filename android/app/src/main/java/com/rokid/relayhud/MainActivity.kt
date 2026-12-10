@@ -85,6 +85,7 @@ class MainActivity : ComponentActivity() {
             url = buildWsUrl(cfg.serverUrl, cfg.token),
             lang = lang,
             onMessage = { msg ->
+                touch()
                 if (msg is ServerMessage.Usage) {
                     hud.statusline = statuslineText(msg.model, msg.costUsd, msg.tokens, s)
                 } else if (msg is ServerMessage.ModelRequest) {
@@ -114,6 +115,7 @@ class MainActivity : ComponentActivity() {
             onStatus = { text, isConn -> conn.value = text; connected.value = isConn },
         )
         client.connect()
+        touch()
 
         voice = VoiceInput(
             context = this,
@@ -127,6 +129,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onKeyUp(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        if (!hud.blanked) touch()
         if (hud.blanked) {
             // 灭屏态:吞掉所有事件;仅"真手势"(单击/双击/滑动)才唤醒,避免预触发漏到 onTap
             if (Gestures.map(keyCode, android.view.KeyEvent.ACTION_UP) != null ||
@@ -209,12 +212,22 @@ class MainActivity : ComponentActivity() {
     }
 
     /** 活跃(录音/运行/待权限)且未灭屏 → 屏常亮;否则交系统超时灭屏。 */
+    private var lastActivity = 0L
+    private val linger = Handler(Looper.getMainLooper())
+
+    /** Mark user/agent activity: restarts the linger window that keeps the display on. */
+    private fun touch() { lastActivity = SystemClock.uptimeMillis(); refreshKeepOn() }
+
+    /** Keep the display on while active and for KEEP_ON_LINGER_MS after the last activity. */
     private fun refreshKeepOn() {
-        val on = (recording || running || hud.choice != null) && !hud.blanked
+        val now = SystemClock.uptimeMillis()
+        val on = shouldKeepScreenOn(recording, running, hud.choice != null, hud.blanked, now, lastActivity)
         runOnUiThread {
             if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
+        linger.removeCallbacksAndMessages(null)
+        if (on) linger.postDelayed({ refreshKeepOn() }, (KEEP_ON_LINGER_MS - (now - lastActivity)).coerceAtLeast(1_000L))
     }
 
     private var wokeAt = 0L
