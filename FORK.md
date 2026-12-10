@@ -12,9 +12,10 @@ on top as ordinary commits; nothing here is rebased or force-pushed.
 | Language | Relay appends a system prompt for `ko` asking Claude to reply in Korean, briefly (`Tr.replyHint` → `--append-system-prompt`) | Replies are read on a small HUD |
 | Language | Voice "switch language" toggles ko ↔ en and is written back to `config.json` | Upstream switch lasted only for the session |
 | Scanner | Keep screen on while scanning, analyse frames at 1280×720, ZXing `TRY_HARDER` | The glasses could not read a config QR shown on a monitor, and blanked mid-scan |
+| Permissions | `ROKID_SKIP_PERMISSIONS=1` runs `claude -p --permission-mode bypassPermissions` without the PreToolUse hook (`runnerOptions` in `claude-runner.ts`); unset keeps upstream's ask-on-glasses flow | The owner runs the relay inside a container whose only writable host folder is the workspace mount, and did not want a prompt per tool call |
 | Display | Keep the screen on for 60 s after the last activity (`KeepOn.kt`) | Upstream released the screen as soon as a run ended, before the reply could be read |
 
-Tests for each change are in `relay/tests/ko.test.ts` and
+Tests for each change are in `relay/tests/ko.test.ts`, `relay/tests/skip-permissions.test.ts` and
 `android/app/src/test/java/com/rokid/relayhud/{KoreanTest,KeepOnTest}.kt`.
 
 ## Syncing with upstream

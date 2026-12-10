@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { randomBytes } from 'node:crypto';
 import { createRelayServer } from './server';
-import { runClaude } from './claude-runner';
+import { runClaude, runnerOptions } from './claude-runner';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -12,6 +12,7 @@ const root = join(__dirname, '..');
 const PORT = Number(process.env.ROKID_PORT ?? 8787);
 const token = process.env.ROKID_TOKEN;
 const claudeBinary = process.env.CLAUDE_BINARY;
+const skipPermissions = process.env.ROKID_SKIP_PERMISSIONS === '1';
 const permissionToken = randomBytes(32).toString('hex');
 const shellQuote = (value: string) => `'${value.replace(/'/g, `'\\''`)}'`;
 
@@ -42,11 +43,12 @@ const { http } = createRelayServer({
   token,
   permissionToken,
   dictionaryDir: root,
-  runner: (o) => runClaude({ ...o, binary: claudeBinary, settingsPath }),
+  runner: (o) => runClaude({ ...o, binary: claudeBinary, ...runnerOptions({ skipPermissions, settingsPath }) }),
 });
 
 http.listen(PORT, () => {
   console.log(`Rokid relay 已启动: http://localhost:${PORT}`);
   console.log(`鉴权: ${token ? '已开启 (ROKID_TOKEN)' : '未开启 (本地直连)'}`);
+  console.log(`permissions: ${skipPermissions ? 'bypassPermissions (ROKID_SKIP_PERMISSIONS=1, no glasses prompt)' : 'ask on glasses'}`);
   console.log(`sandbox: ${sandboxDir} | state: ${stateDir}`);
 });
