@@ -28,7 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import android.util.Size
+import android.view.WindowManager
+import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
+import com.google.zxing.DecodeHintType
 import com.google.zxing.NotFoundException
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.HybridBinarizer
@@ -62,6 +66,8 @@ class ScannerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Keep the display on while scanning: the glasses blank after a few seconds otherwise.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         status.value = s.scanHint
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
             == PackageManager.PERMISSION_GRANTED) startCamera()
@@ -93,7 +99,9 @@ class ScannerActivity : ComponentActivity() {
             val provider = future.get()
             val preview = Preview.Builder().build()
                 .also { it.setSurfaceProvider(previewView.surfaceProvider) }
+            @Suppress("DEPRECATION")
             val analysis = ImageAnalysis.Builder()
+                .setTargetResolution(Size(1280, 720))   // default 640x480 is too coarse for a QR on a screen
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
             analysis.setAnalyzer(analysisExec) { proxy -> decode(proxy) }
             provider.unbindAll()
@@ -141,7 +149,7 @@ class ScannerActivity : ComponentActivity() {
             val bytes = ByteArray(buffer.remaining()); buffer.get(bytes)
             val source = PlanarYUVLuminanceSource(
                 bytes, plane.rowStride, image.height, 0, 0, image.width, image.height, false)
-            val text = reader.decode(BinaryBitmap(HybridBinarizer(source))).text
+            val text = reader.decode(BinaryBitmap(HybridBinarizer(source)), DECODE_HINTS).text
             val wifi = parseWifiQr(text)
             val cfg = if (wifi == null) parseConfigQr(text) else null
             runOnUiThread {
@@ -178,3 +186,8 @@ class ScannerActivity : ComponentActivity() {
         analysisExec.shutdown()
     }
 }
+
+private val DECODE_HINTS = mapOf(
+    DecodeHintType.TRY_HARDER to true,
+    DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
+)
