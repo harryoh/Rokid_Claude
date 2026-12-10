@@ -12,7 +12,7 @@ class ConfigQrTest {
         assertEquals("en", c.lang)
     }
     @Test fun missingLangDefaultsZh() {
-        assertEquals("en", parseConfigQr("RCLAUDE:url=ws://y;token=t")!!.lang)
+        assertEquals("ko", parseConfigQr("RCLAUDE:url=ws://y;token=t")!!.lang)
     }
     @Test fun missingTokenEmpty() {
         assertEquals("", parseConfigQr("RCLAUDE:url=ws://y")!!.token)

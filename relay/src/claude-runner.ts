@@ -26,6 +26,7 @@ export interface RunOptions {
   binary?: string;
   settingsPath?: string;
   model?: string;
+  appendSystemPrompt?: string;
 }
 
 export interface RunHandle {
@@ -42,6 +43,7 @@ export function buildArgs(opts: RunOptions): string[] {
   ];
   if (opts.model) args.push('--model', opts.model);
   if (opts.settingsPath) args.push('--settings', opts.settingsPath);
+  if (opts.appendSystemPrompt) args.push('--append-system-prompt', opts.appendSystemPrompt);
   if (opts.sessionId) args.push('--resume', opts.sessionId);
   return args;
 }

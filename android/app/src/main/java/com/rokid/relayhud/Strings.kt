@@ -75,4 +75,21 @@ private val EN = Strings(
     configApplied = "✅ Configured, reconnecting", unknownQr = "unrecognized QR code",
 )
 
-fun strings(lang: String): Strings = if (lang == "en") EN else ZH
+private val KO = Strings(
+    connecting = "연결 중…", connected = "연결됨", disconnected = "연결 끊김, 재연결 중…", closed = "닫힘",
+    ready = "대기", recordingDot = "● 녹음 중…", recordingStatus = "🎤 녹음 중…",
+    hint = "탭: 말하기/멈춤 · 두 번 탭: 화면 끄기 · 스와이프: 스크롤 · \"새 대화\" · \"와이파이\" · \"종료\"", choiceHint = "스와이프: 선택 · 탭: 확정",
+    modelUnknown = "모델 없음", sessionLabel = "세션", confirm = "확인 필요", selectModel = "모델 선택",
+    noSpeech = "(들린 말 없음)", newSessionMsg = "🆕 새 대화", exitMsg = "👋 종료",
+    submitting = "전송 중…", transcribing = "받아쓰는 중…", stopped = "⏹ 중단됨", micUnauthorized = "마이크 권한 없음",
+    resumePrefix = "이어서", interrupted = "⚠️ 중단됨", errored = "❌ 오류", done = "✅ 완료",
+    readyThinking = "🟢 대기 · 생각 중…", thinking = "💭 생각 중…", errorPrefix = "오류: ",
+    offlineHint = "탭: QR 스캔 · 두 번 탭: 종료",
+    langSwitched = "🌐 한국어로 전환",
+    scanHint = "QR 코드 스캔 중",
+    wifiSaved = "✅ 네트워크 저장됨", wifiNotSaved = "⚠️ 저장 안 됨", cameraDenied = "카메라 권한 없음",
+    connectTo = "연결 주소", confirmHint = "탭: 확인 · 두 번 탭: 취소",
+    configApplied = "✅ 설정 완료, 재연결 중", unknownQr = "알 수 없는 QR 코드",
+)
+
+fun strings(lang: String): Strings = when (lang) { "en" -> EN; "zh" -> ZH; else -> KO }

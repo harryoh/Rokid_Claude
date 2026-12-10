@@ -8,7 +8,7 @@ import { createRelayServer } from './server';
 /** 起一个 relay,注入会记录被调语言的假转写器和空跑 runner。 */
 function makeServer() {
   const langSeen: string[] = [];
-  const transcriber = async (_wav: string, _model: string, lang: 'zh' | 'en') => {
+  const transcriber = async (_wav: string, _model: string, lang: string) => {
     langSeen.push(lang);
     return '';
   };

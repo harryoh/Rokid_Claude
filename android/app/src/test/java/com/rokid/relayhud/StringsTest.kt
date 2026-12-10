@@ -11,8 +11,8 @@ class StringsTest {
         assertEquals("Confirm", strings("en").confirm)
         assertEquals("Select model", strings("en").selectModel)
     }
-    @Test fun unknownLangFallsBackZh() {
-        assertEquals("就绪", strings("fr").ready)
+    @Test fun unknownLangFallsBackKo() {
+        assertEquals(strings("ko"), strings("fr"))
     }
     @Test fun newSessionMatch() {
         assertTrue(matchesNewSession("new session", "en"))

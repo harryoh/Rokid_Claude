@@ -9,7 +9,7 @@ fun parseConfigQr(text: String): AppConfig? {
     if (!t.regionMatches(0, "RCLAUDE:", 0, 8, ignoreCase = true)) return null
     var url: String? = null
     var token = ""
-    var lang = "en"
+    var lang = "ko"
     for (f in t.substring(8).split(';')) {
         if (f.isEmpty()) continue
         val i = f.indexOf('=')
@@ -18,7 +18,7 @@ fun parseConfigQr(text: String): AppConfig? {
         when (f.substring(0, i).trim().lowercase()) {
             "url" -> url = v
             "token" -> token = v
-            "lang" -> lang = if (v == "zh") "zh" else "en"
+            "lang" -> lang = normalizeLang(v)
         }
     }
     if (url.isNullOrBlank()) return null

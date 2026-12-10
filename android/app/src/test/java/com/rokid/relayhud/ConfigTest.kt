@@ -26,7 +26,7 @@ class ConfigTest {
     }
 
     @Test fun defaultsLangToZh() {
-        assertEquals("en", parseConfig("""{"serverUrl":"ws://x","token":""}""").lang)
+        assertEquals("ko", parseConfig("""{"serverUrl":"ws://x","token":""}""").lang)
     }
 
     @Test fun buildWsUrl_noToken_returnsHostUnchanged() {
@@ -56,7 +56,6 @@ class ConfigTest {
 }
 
 class EnglishDefaultTest {
-    @org.junit.Test fun defaultConfigIsEnglish() = org.junit.Assert.assertEquals("en", DEFAULT_CONFIG.lang)
     @org.junit.Test fun explicitZhStillHonoured() = org.junit.Assert.assertEquals("zh", parseConfig("""{"serverUrl":"ws://x","lang":"zh"}""").lang)
     @org.junit.Test fun qrExplicitZhStillHonoured() = org.junit.Assert.assertEquals("zh", parseConfigQr("RCLAUDE:url=ws://y;lang=zh")!!.lang)
 }

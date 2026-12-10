@@ -8,6 +8,8 @@ const HAS_MODEL = /模型/;
 const SWITCH_HINT = /(切换|更换|换|改|选择|选)/;
 const EN_HAS_MODEL = /\bmodel\b/i;
 const EN_SWITCH = /\b(switch|change|select|pick|set)\b/i;
+const KO_HAS_MODEL = /모델/;
+const KO_SWITCH = /(바꿔|바꾸|바꿀|변경|전환|선택|골라)/;
 
 /** 去首尾标点空格;繁体「換」归一成简体「换」(whisper 常输出繁体)。 */
 function normalize(s: string): string {
@@ -21,6 +23,10 @@ function normalize(s: string): string {
  */
 export function parseModelCommand(text: string, lang: Lang = 'zh'): ModelCommand {
   const t = normalize(text);
+  if (lang === 'ko') {
+    if (KO_HAS_MODEL.test(t) && KO_SWITCH.test(t)) return { kind: 'pick' };
+    return null;
+  }
   if (lang === 'en') {
     if (EN_HAS_MODEL.test(t) && EN_SWITCH.test(t)) return { kind: 'pick' };
     return null;

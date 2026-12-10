@@ -12,7 +12,7 @@ import { expandPrompt, loadDictionary } from './dictionary';
 import { parseModelCommand, modelArg, type ModelAlias } from './model';
 import { tr, normalizeLang, type Lang } from './i18n';
 
-type RunnerFn = (opts: { prompt: string; cwd: string; sessionId?: string; model?: string }) => RunHandle;
+type RunnerFn = (opts: { prompt: string; cwd: string; sessionId?: string; model?: string; appendSystemPrompt?: string }) => RunHandle;
 type TranscriberFn = (wavPath: string, modelPath: string, lang: Lang) => Promise<string>;
 
 export interface ServerOptions {
@@ -128,7 +128,7 @@ export function createRelayServer(opts: ServerOptions) {
   async function startRun(prompt: string): Promise<void> {
     const run = store.startRun(prompt);
     currentRunId = run.id;
-    const handle = runner({ prompt, cwd: opts.sandboxDir, sessionId: run.sessionId, model: selectedModel ? modelArg(selectedModel) : undefined });
+    const handle = runner({ prompt, cwd: opts.sandboxDir, sessionId: run.sessionId, model: selectedModel ? modelArg(selectedModel) : undefined, appendSystemPrompt: tr(lang).replyHint ?? undefined });
     current = handle;
     try {
       for await (const event of handle.events) {
