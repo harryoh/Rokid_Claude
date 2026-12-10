@@ -30,8 +30,8 @@ class MainActivity : ComponentActivity() {
     private val countdown = Handler(Looper.getMainLooper())
     private var secondsLeft = 60
     private var choiceTimeoutDefault = ""
-    private var lang = "zh"                       // 命令式逻辑读(matchers / client)
-    private val sState = mutableStateOf(strings("zh"))  // 驱动 UI 热重绘(mutableStateOf 已 import)
+    private var lang = "en"                       // 命令式逻辑读(matchers / client)
+    private val sState = mutableStateOf(strings("en"))  // 驱动 UI 热重绘(mutableStateOf 已 import)
     private val s get() = sState.value            // 现有所有 s.xxx 读法不变
     private val requestAudio =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { audioGranted.value = it }

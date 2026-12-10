@@ -8,9 +8,9 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /** 眼镜 app 的连接配置。token 为空=本地直连不鉴权;lang=zh|en 决定全 app 语言。 */
-data class AppConfig(val serverUrl: String, val token: String, val lang: String = "zh")
+data class AppConfig(val serverUrl: String, val token: String, val lang: String = "en")
 
-val DEFAULT_CONFIG = AppConfig(serverUrl = "ws://localhost:8787", token = "", lang = "zh")
+val DEFAULT_CONFIG = AppConfig(serverUrl = "ws://localhost:8787", token = "", lang = "en")
 
 /** 解析 adb 推来的 config.json;为空/非法时回退本地默认。 */
 fun parseConfig(json: String?): AppConfig {
@@ -20,7 +20,7 @@ fun parseConfig(json: String?): AppConfig {
         val url = o["serverUrl"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
             ?: DEFAULT_CONFIG.serverUrl
         val tok = o["token"]?.jsonPrimitive?.contentOrNull ?: ""
-        val lang = if (o["lang"]?.jsonPrimitive?.contentOrNull == "en") "en" else "zh"
+        val lang = if (o["lang"]?.jsonPrimitive?.contentOrNull == "zh") "zh" else "en"
         AppConfig(url, tok, lang)
     } catch (_: Exception) {
         DEFAULT_CONFIG
