@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
 
         tryEnableWifi()
         val cfg = loadConfig()
-        lang = cfg.lang
+        lang = appLang(cfg.lang)
         sState.value = strings(lang)
         conn.value = s.connecting
         hud.status = s.ready
@@ -101,7 +101,7 @@ class MainActivity : ComponentActivity() {
                         }
                         matchesExit(msg.text, lang) -> { hud.status = s.exitMsg; finish() }
                         matchesWifi(msg.text, lang) -> openWifiSettings()
-                        matchesLangSwitch(msg.text) -> switchLang(nextLang(lang))
+                        matchesLangSwitch(msg.text) -> switchLang(appLang(nextLang(lang)))
                         else -> {
                             hud.add("▶ $t", Color(0xFF00AA77)); hud.status = s.submitting; running = true; refreshKeepOn()
                             client.sendPrompt(t)

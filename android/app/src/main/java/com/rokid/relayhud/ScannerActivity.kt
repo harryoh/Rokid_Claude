@@ -61,7 +61,7 @@ class ScannerActivity : ComponentActivity() {
 
     private fun loadLang(): String = try {
         val f = java.io.File(getExternalFilesDir(null), "config.json")
-        if (f.exists()) parseConfig(f.readText()).lang else "ko"
+        appLang(if (f.exists()) parseConfig(f.readText()).lang else "ko")
     } catch (_: Exception) { "ko" }
 
     override fun onCreate(savedInstanceState: Bundle?) {

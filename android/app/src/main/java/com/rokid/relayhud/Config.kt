@@ -48,3 +48,13 @@ fun normalizeLang(v: String?): String = when (v) { "en" -> "en"; "zh" -> "zh"; e
 
 /** Voice "switch language" toggles Korean and English; Chinese (config only) goes to Korean. */
 fun nextLang(cur: String): String = if (cur == "ko") "en" else "ko"
+
+/**
+ * This build is Korean-only: the UI and the language sent to the relay are always Korean, whatever
+ * config.json says (a config QR made with lang=en must not switch the app away). Set to null to let
+ * config.json / voice "switch language" choose again.
+ */
+val FORCED_LANG: String? = "ko"
+
+/** Language the app actually uses, given the one saved in config.json. */
+fun appLang(saved: String): String = FORCED_LANG ?: saved
